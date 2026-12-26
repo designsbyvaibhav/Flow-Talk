@@ -4,7 +4,7 @@ export const KINDS = {
   success: { name: 'Success', colour: '#0b7a53', dash: undefined },
   failed: { name: 'Failed', colour: '#c62f1d', dash: '6 5' },
   waiting: { name: 'Waiting', colour: '#955600', dash: '2 5' },
-  route: { name: 'Different route', colour: '#1c5fc4', dash: '10 5' },
+  route: { name: 'Different route', colour: '#1c5fc4', dash: '10 4' },
   neutral: { name: 'No colour', colour: '#8a8f98', dash: undefined },
 }
 

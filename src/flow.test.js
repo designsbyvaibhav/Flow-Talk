@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { boxOf, connect, parseSentence, removeItems, renameBox } from './flow.js'
 import { kindFromLabel, kindOf } from './colours.js'
+import { checkout } from './example.js'
 import { routeEdges } from './route.js'
 
 const build = (...sentences) =>
@@ -80,10 +81,20 @@ test('picks colours from labels', () => {
   assert.equal(kindOf({ data: { label: 'success', kind: 'failed' } }), 'failed')
 })
 
-test('arrows that meet at a box end at different points', () => {
+test('arrows that meet at a box end at its middle', () => {
   const flow = build('a goes to b', 'a goes to c', 'b goes to d', 'c goes to d')
   const routes = routeEdges(flow.nodes, flow.edges)
-  assert.notEqual(routes.get('e3').end.y, routes.get('e4').end.y)
+  const d = boxOf(flow.nodes[3])
+  for (const id of ['e3', 'e4']) assert.equal(routes.get(id).end.y, d.y + d.h / 2)
+})
+
+test('the example is drawn with curves only, in the designed colours', () => {
+  const { nodes, edges } = checkout()
+  const routes = routeEdges(nodes, edges)
+  assert.equal(routes.size, 13)
+  for (const { points } of routes.values()) assert.equal(points.length, 2)
+  const count = (kind) => edges.filter((e) => kindOf(e) === kind).length
+  assert.deepEqual(['success', 'failed', 'waiting', 'route', 'neutral'].map(count), [3, 4, 1, 1, 4])
 })
 
 test('arrows go around boxes, forwards and back', () => {

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
-  Controls,
   EdgeChangeset,
   NodeChangeset,
   ReactFlow,
@@ -8,14 +7,33 @@ import {
   useReactFlow,
 } from '@xyflow/react'
 import { FlowActions, edgeTypes, nodeTypes } from './Canvas.jsx'
-import { KINDS, kindOf } from './colours.js'
 import { downloadPng } from './exportPng.js'
-import { connect, parseSentence, removeItems, renameBox, sameName } from './flow.js'
+import { boxOf, connect, parseSentence, removeItems, renameBox, sameName } from './flow.js'
 import Icon from './icons.jsx'
 import { routeEdges } from './route.js'
 import { loadState, reducer, saveState, titleOf } from './store.js'
 
-const VIEW = { padding: { top: '110px', bottom: '130px', left: '48px', right: '48px' }, maxZoom: 1 }
+const MIN_ZOOM = 0.2
+
+// Room kept around a flow, so that it sits slightly high, clear of the header and the text box.
+const ROOM = { top: 64, bottom: 204, left: 34, right: 30 }
+
+/** The view that shows a whole flow, never larger than life size. */
+function viewOf(nodes, { width, height }) {
+  const boxes = nodes.map(boxOf)
+  const left = Math.min(...boxes.map((b) => b.x))
+  const top = Math.min(...boxes.map((b) => b.y))
+  const w = Math.max(...boxes.map((b) => b.x + b.w)) - left
+  const h = Math.max(...boxes.map((b) => b.y + b.h)) - top
+  const roomW = width - ROOM.left - ROOM.right
+  const roomH = height - ROOM.top - ROOM.bottom
+  const zoom = Math.max(MIN_ZOOM, Math.min(1, roomW / w, roomH / h))
+  return {
+    x: ROOM.left + (roomW - w * zoom) / 2 - left * zoom,
+    y: ROOM.top + (roomH - h * zoom) / 2 - top * zoom,
+    zoom,
+  }
+}
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
 
@@ -48,21 +66,6 @@ function Sidebar({ flows, activeId, open, onNew, onOpen }) {
   )
 }
 
-function ColourKey({ edges }) {
-  const used = new Set(edges.map(kindOf))
-  const shown = Object.keys(KINDS).filter((k) => k !== 'neutral' && used.has(k))
-  if (!shown.length) return null
-  return (
-    <ul className="key" aria-label="Arrow colours">
-      {shown.map((k) => (
-        <li key={k} style={{ color: KINDS[k].colour }}>
-          <Icon name={k} size={14} /> {KINDS[k].name}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 function FlowTalk() {
   const [state, dispatch] = useReducer(reducer, null, loadState)
   const [text, setText] = useState('')
@@ -71,11 +74,16 @@ function FlowTalk() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [viewKey, setViewKey] = useState(0)
   const input = useRef(null)
-  const { fitView } = useReactFlow()
+  const canvas = useRef(null)
+  const { setViewport } = useReactFlow()
 
   const flow = state.flows.find((f) => f.id === state.activeId)
   const { nodes, edges } = flow
   const canUndo = flow.past.length > 0
+
+  function showAll(duration) {
+    if (nodes.length) setViewport(viewOf(nodes, canvas.current.getBoundingClientRect()), { duration })
+  }
 
   // Save shortly after each change, and straight away if the page is closing.
   useEffect(() => {
@@ -91,8 +99,9 @@ function FlowTalk() {
   }, [state])
 
   useEffect(() => {
-    if (viewKey) fitView({ ...VIEW, duration: 250 })
-  }, [viewKey, fitView])
+    if (viewKey) showAll(250)
+    // Only when a sentence is added, so the view doesn't jump while boxes are edited.
+  }, [viewKey])
 
   const undo = useCallback(() => {
     setRenamingId(null)
@@ -132,6 +141,14 @@ function FlowTalk() {
         setMessage('')
         dispatch({ type: 'edit', update: (f) => renameBox(f, id, name) })
       },
+      selectArrow: (id) =>
+        dispatch({
+          type: 'live',
+          update: (f) => ({
+            nodes: f.nodes.map((n) => (n.selected ? { ...n, selected: false } : n)),
+            edges: f.edges.map((e) => ({ ...e, selected: e.id === id })),
+          }),
+        }),
       remove: (nodeIds, edgeIds) => dispatch({ type: 'edit', update: (f) => removeItems(f, nodeIds, edgeIds) }),
       setKind: (id, kind) =>
         dispatch({
@@ -220,7 +237,7 @@ function FlowTalk() {
         />
         {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} />}
 
-        <main>
+        <main ref={canvas}>
           <ReactFlow
             key={flow.id}
             nodes={nodes}
@@ -240,12 +257,10 @@ function FlowTalk() {
             elevateEdgesOnSelect={false}
             forceColorMode="light"
             zoomOnDoubleClick={false}
-            minZoom={0.2}
-            fitView
-            fitViewOptions={VIEW}
-          >
-            <Controls showInteractive={false} />
-          </ReactFlow>
+            minZoom={MIN_ZOOM}
+            onInit={() => showAll(0)}
+            proOptions={{ hideAttribution: true }}
+          />
 
           <header>
             <button
@@ -279,7 +294,6 @@ function FlowTalk() {
               <Icon name="download" /> <span>Download PNG</span>
             </button>
           </header>
-          <ColourKey edges={edges} />
 
           {!nodes.length && (
             <div className="empty">

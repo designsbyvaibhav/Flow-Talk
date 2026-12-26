@@ -65,7 +65,7 @@ function Box({ id, data, selected }) {
 }
 
 function Arrow({ id, data, selected }) {
-  const { setKind, remove } = useContext(FlowActions)
+  const { selectArrow, setKind, remove } = useContext(FlowActions)
   const route = data.route
   if (!route) return null
 
@@ -97,7 +97,8 @@ function Arrow({ id, data, selected }) {
       {data.label && (
         <EdgeLabelRenderer>
           <div
-            className="arrow-label"
+            className="arrow-label nopan"
+            onClick={() => selectArrow(id)}
             style={{
               transform: `translate(-50%, -50%) translate(${route.label.x}px, ${route.label.y}px)`,
               color: kind === 'neutral' ? undefined : colour,

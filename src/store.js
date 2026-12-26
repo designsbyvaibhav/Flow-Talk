@@ -1,5 +1,7 @@
 // All flows, which one is open, and undo. Flows are saved in this browser.
 
+import { checkout } from './example.js'
+
 const KEY = 'flow-talk:v1'
 const UNDO_LIMIT = 100
 
@@ -13,26 +15,32 @@ const emptyFlow = (flows) => ({
 
 export const titleOf = (flow) => flow.name || 'Untitled flow'
 
+function withExample(flows) {
+  const flow = { ...emptyFlow(flows), ...checkout() }
+  return { flows: [flow, ...flows], activeId: flow.id }
+}
+
 export function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY))
     const flows = saved.flows.map(({ id, name, nodes, edges }) => ({ id, name, nodes, edges, past: [] }))
     const valid = flows.every((f) => Number.isInteger(f.id) && Array.isArray(f.nodes) && Array.isArray(f.edges))
     if (flows.length && valid) {
+      if (!saved.example) return withExample(flows.filter((f) => f.nodes.length || f.name))
       const activeId = flows.some((f) => f.id === saved.activeId) ? saved.activeId : flows[0].id
       return { flows, activeId }
     }
   } catch {
     // Nothing saved yet, or storage is unavailable: start fresh.
   }
-  const flow = emptyFlow([])
-  return { flows: [flow], activeId: flow.id }
+  return withExample([])
 }
 
 /** Returns false if the browser refused to save. */
 export function saveState({ flows, activeId }) {
   const data = {
     activeId,
+    example: true, // Added once, so it never comes back after being changed.
     flows: flows.map(({ id, name, nodes, edges }) => ({
       id,
       name,

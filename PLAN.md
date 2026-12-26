@@ -30,8 +30,8 @@ Designers sketching user flows.
 - Cleanliness inspired by Linear, without copying it.
 - White boxes with one sharp corner, like a speech bubble.
 - Colour only on arrows and their labels. Boxes stay white.
-- A small key explains the colours that the open flow uses.
-- Arrows that meet at the same box are spaced apart so they don't cover each other.
+- Nothing extra on the canvas: no zoom buttons, colour key or library credit.
+- Arrows run from the middle of one box to the middle of the next, as in design 7.
 
 ### Arrow colours
 

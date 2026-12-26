@@ -83,7 +83,7 @@ button:disabled {
   height: 40px;
   margin: 16px 0;
   padding: 0 12px;
-  border: 1px solid var(--line);
+  border: 1px solid #d9dbdf;
   border-radius: 9px;
   background: #fff;
   font-weight: 500;
@@ -96,8 +96,7 @@ button:disabled {
   font-weight: 400;
 }
 
-.sidebar ul,
-.key {
+.sidebar ul {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -207,33 +206,15 @@ header > * {
   display: none;
 }
 
-.key {
-  position: absolute;
-  top: 62px;
-  left: 28px;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  font-size: 13px;
-  pointer-events: none;
-}
-
-.key li {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
 .react-flow__node-box {
   display: flex;
   align-items: center;
   justify-content: center;
   width: max-content;
-  min-width: 104px;
+  min-width: 138px;
   max-width: 220px;
   min-height: 46px;
-  padding: 11px 18px;
+  padding: 11px 10px;
   border: 1px solid var(--line);
   border-radius: 12px 12px 12px 3px;
   background: #fff;
@@ -250,7 +231,7 @@ header > * {
 .react-flow__node-box:focus-visible {
   border-color: var(--ink);
   outline: 0;
-  box-shadow: 0 0 0 4px rgb(23 24 26 / 0.08);
+  box-shadow: 0 0 0 0.5px var(--ink), 0 0 0 4px rgb(23 24 26 / 0.08);
 }
 
 .react-flow__node-box .react-flow__handle {
@@ -269,6 +250,8 @@ header > * {
 
 .arrow-label {
   position: absolute;
+  cursor: pointer;
+  pointer-events: all;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -310,13 +293,6 @@ header > * {
 .toolbar button:hover,
 .toolbar [aria-pressed='true'] {
   background: var(--active);
-}
-
-.react-flow__controls {
-  overflow: hidden;
-  border: 1px solid var(--soft-line);
-  border-radius: 9px;
-  box-shadow: none;
 }
 
 .empty {
@@ -452,10 +428,6 @@ header > * {
     padding: 0 8px;
   }
 
-  .key {
-    left: 20px;
-  }
-
   .action span {
     display: none;
   }
@@ -465,9 +437,6 @@ header > * {
     width: calc(100% - 24px);
   }
 
-  .react-flow__controls {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

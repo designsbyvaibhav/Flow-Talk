@@ -3,8 +3,8 @@
 const CONNECTOR = /\s+(?:goes\s+to|go\s+to|leads\s+to)\s+|\s*(?:->|→)\s*/i
 const CONDITION = /^(.+?)\s+if\s+(.+)$/i
 
-export const ROW_HEIGHT = 100
-const MIN_WIDTH = 104
+export const ROW_HEIGHT = 130
+const MIN_WIDTH = 138
 const MAX_WIDTH = 220
 const HEIGHT = 46
 
@@ -43,7 +43,7 @@ const nextId = (prefix, items) =>
 
 /** A box's rectangle, estimated from its text until the browser has measured it. */
 export function boxOf(node) {
-  const guess = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, node.data.label.length * 8.5 + 40))
+  const guess = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, node.data.label.length * 7.2 + 22))
   return {
     id: node.id,
     x: node.position.x,
@@ -79,7 +79,7 @@ export function connect({ nodes, edges }, steps) {
       let position
       if (previous) {
         const from = boxOf(previous)
-        const gap = Math.max(165, label.length * 8 + 110)
+        const gap = Math.max(108, label.length * 7.5 + 33)
         position = openSpot(nodes, from.x + from.w + gap, from.y)
       } else {
         const boxes = nodes.map(boxOf)

@@ -1,34 +1,38 @@
-// Works out where each arrow runs: spaced apart where arrows meet, and around boxes in the way.
+// Works out where each arrow runs: from the middle of one box to the middle of the next, and around boxes in the way.
 import { boxOf } from './flow.js'
 
 const STUB = 22
 const LANE_GAP = 30
 
-/** Shares out the arrows on one side of a box so that they don't cover each other. */
-function spread(box, edges, order) {
-  const sorted = [...edges].sort((a, b) => order(a) - order(b))
-  const step = sorted.length > 1 ? Math.min(12, (box.h - 18) / (sorted.length - 1)) : 0
-  return new Map(
-    sorted.map((e, i) => [
-      e.id,
-      { y: box.y + box.h / 2 + (i - (sorted.length - 1) / 2) * step, i },
-    ]),
-  )
-}
-
 const bezier = (a, b, c, d, t) =>
   (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d
 
-function curveHits(s, t, boxes) {
-  const mid = (s.x + t.x) / 2
+/** The curve between two points. A steep one climbs straight away, to clear boxes in the next column. */
+function curve(s, t, steep) {
+  const w = t.x - s.x
+  const c1 = s.x + (steep ? 8 : w / 2)
+  const c2 = s.x + (steep ? 50 : w / 2)
+  return {
+    path: `M${s.x} ${s.y}C${c1} ${s.y} ${c2} ${t.y} ${t.x} ${t.y}`,
+    at: (i) => ({ x: bezier(s.x, c1, c2, t.x, i), y: bezier(s.y, s.y, t.y, t.y, i) }),
+  }
+}
+
+function curveHits({ at }, boxes) {
   for (let i = 1; i < 40; i++) {
-    const x = bezier(s.x, mid, mid, t.x, i / 40)
-    const y = bezier(s.y, s.y, t.y, t.y, i / 40)
+    const { x, y } = at(i / 40)
     if (boxes.some((b) => x > b.x - 6 && x < b.x + b.w + 6 && y > b.y - 6 && y < b.y + b.h + 6)) {
       return true
     }
   }
   return false
+}
+
+/** Labels sit in the middle of a curve, and just above a straight arrow. */
+function labelSpot(s, t, { at }, steep, text) {
+  if (Math.abs(s.y - t.y) > 1) return at(steep ? 0.72 : 0.5)
+  const room = (t.x - s.x - text.length * 7 - 19) / 2
+  return { x: (s.x + t.x) / 2 + Math.min(14, Math.max(0, room)), y: s.y - 18 }
 }
 
 function roundedPath(points, radius = 12) {
@@ -75,40 +79,31 @@ export function routeEdges(nodes, edges) {
     const s = byId.get(e.source)
     return byId.get(e.target).x - (s.x + s.w) < 40
   }
-  // Arrows that loop back leave and arrive at the bottom, under the ones that go forwards.
-  const order = (end) => (e) => (goesBack(e) ? 1e6 : 0) + byId.get(e[end]).y
-
-  const starts = new Map()
-  const ends = new Map()
-  for (const box of boxes) {
-    starts.set(box.id, spread(box, drawable.filter((e) => e.source === box.id), order('target')))
-    ends.set(box.id, spread(box, drawable.filter((e) => e.target === box.id), order('source')))
-  }
-
   const lanes = []
   const routes = new Map()
   for (const edge of drawable) {
     const from = byId.get(edge.source)
     const to = byId.get(edge.target)
-    const start = starts.get(from.id).get(edge.id)
-    const finish = ends.get(to.id).get(edge.id)
-    const s = { x: from.x + from.w, y: start.y }
-    const t = { x: to.x - 4, y: finish.y }
+    const s = { x: from.x + from.w, y: from.y + from.h / 2 }
+    const t = { x: to.x - 6, y: to.y + to.h / 2 }
     const others = boxes.filter((b) => b !== from && b !== to)
 
-    if (!goesBack(edge) && !curveHits(s, t, others)) {
-      const mid = (s.x + t.x) / 2
-      routes.set(edge.id, {
-        path: `M${s.x} ${s.y}C${mid} ${s.y} ${mid} ${t.y} ${t.x} ${t.y}`,
-        end: t,
-        label: { x: mid, y: (s.y + t.y) / 2 },
-        points: [s, t],
-      })
-      continue
+    if (!goesBack(edge)) {
+      const steep = curveHits(curve(s, t, false), others)
+      const line = curve(s, t, steep)
+      if (!steep || (Math.abs(s.y - t.y) > 1 && !curveHits(line, others))) {
+        routes.set(edge.id, {
+          path: line.path,
+          end: t,
+          label: labelSpot(s, t, line, steep, edge.data.label),
+          points: [s, t],
+        })
+        continue
+      }
     }
 
-    const x1 = s.x + STUB + start.i * 8
-    const x2 = t.x - STUB - finish.i * 8
+    const x1 = s.x + STUB
+    const x2 = t.x - STUB
     const y = findLane(x1, x2, from, to, s, t, boxes, lanes)
     const points = [s, { x: x1, y: s.y }, { x: x1, y }, { x: x2, y }, { x: x2, y: t.y }, t]
     routes.set(edge.id, { path: roundedPath(points), end: t, label: { x: (x1 + x2) / 2, y }, points })
