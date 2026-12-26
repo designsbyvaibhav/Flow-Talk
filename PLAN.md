@@ -87,21 +87,65 @@ These are proposals to confirm.
 - A clear note to users that their words and flow are sent to an AI service. Today everything stays in the browser.
 - The set phrases keep working without AI, so the app is still usable if the service is down.
 
-### Suggested order
-
-1. Type in any wording, and it draws the flow.
-2. Suggestions and "What am I missing?".
-3. A mic button, so you can talk instead of typing.
-4. Continuous talking, with the flow drawn as you speak.
-
 ### Still to decide
 
 - Who can use the AI features: anyone with the link, or only people you invite?
 - Which languages should it understand?
 - What monthly cost are you comfortable with?
 
-## Later
+## Development plan
 
-1. Decision diamonds for questions like "Is logged in?".
-2. Accounts and share links.
-3. A way to delete a whole flow.
+Status: draft, not approved yet.
+
+Six iterations take us to the ultimate goal. The first is live, so five are left. There are no dates: each one starts when the one before it has passed its test with real users.
+
+### 1. Type set phrases (live)
+
+- **What it has:** boxes, coloured arrows, editing, undo, several flows, autosave and PNG download.
+- **Test:** ask designers to sketch a flow they're working on now. Watch without helping.
+- **Move on when:** most finish a flow without help, and we know which wordings they tried that didn't work.
+
+### 2. Ready for real work
+
+- **Add:** a way to delete a flow, tidier placement when many arrows meet, a better fit on tablets, and fixes for whatever tripped people up in test 1.
+- **Test:** ask them to use it for a real project instead of their usual tool.
+- **Move on when:** some come back to it without being asked.
+
+### 3. Say it your way
+
+- **Add:** AI that understands any typed wording, and can add, change and remove boxes. This brings the small server, the usage limit and the note about where people's words go.
+- **Test:** give everyone the same flow to describe in their own words. Compare what they meant with what was drawn.
+- **Move on when:** the drawing is right, or one small fix away, most of the time.
+
+### 4. A thinking partner
+
+- **Add:** proactive suggestions for gaps and edge cases, keep or dismiss, and "What am I missing?".
+- **Test:** count how many suggestions are kept and dismissed. Ask whether any was something they'd have missed.
+- **Move on when:** people keep a good share of suggestions, and nobody calls them annoying.
+
+### 5. Talk instead of type
+
+- **Add:** a mic button. Tap, say a thought, and it's drawn.
+- **Test:** real rooms, different accents and design jargon. See whether people choose the mic over typing.
+- **Move on when:** people can finish a whole flow by voice, and fix mistakes by voice too.
+
+### 6. Think out loud (the ultimate goal)
+
+- **Add:** continuous talking. The flow draws itself as you speak, and suggestions wait for a pause.
+- **Test:** a real brainstorm, alone and then with two or more people talking.
+- **Done when:** designers finish a brainstorm with a flow they'd share, without having touched the keyboard.
+
+### How to test each time
+
+- Five designers is enough to find the big problems. Keep two or three from the last round and add new ones.
+- Give them a task, stay quiet, and note where they pause or get stuck.
+- Finish with the same three questions: What was confusing? What did you expect that didn't happen? Would you use this on your next project?
+- Fix the biggest problems and check them before starting the next iteration.
+
+### Add when testers ask for them
+
+These don't block the goal, so they can join any iteration.
+
+- Share links, and accounts to open flows on any device.
+- Connecting your own AI account, once the usage limit gets in people's way.
+- Decision diamonds for questions like "Is logged in?".
