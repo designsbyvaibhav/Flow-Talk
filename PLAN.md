@@ -56,6 +56,7 @@ Today you have to give exact instructions, such as "start goes to login". Nobody
 - **Any wording works.** Talk or type naturally, with no set phrases.
 - **It helps you think.** It suggests improvements and points out edge cases you've missed.
 - **It's proactive.** Suggestions appear without you asking.
+- **It can change and remove boxes, not only add them.** Say "actually, drop the guest step" and it does. Undo brings anything back.
 
 ### An example
 
@@ -95,7 +96,6 @@ These are proposals to confirm.
 
 ### Still to decide
 
-- Can it change or remove boxes when you say so ("actually, drop the guest step"), or only add them?
 - Who can use the AI features: anyone with the link, or only people you invite?
 - Which languages should it understand?
 - What monthly cost are you comfortable with?
