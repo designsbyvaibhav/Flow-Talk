@@ -238,6 +238,7 @@ function FlowTalk() {
             deleteKeyCode={['Backspace', 'Delete']}
             nodesConnectable={false}
             elevateEdgesOnSelect={false}
+            forceColorMode="light"
             zoomOnDoubleClick={false}
             minZoom={0.2}
             fitView

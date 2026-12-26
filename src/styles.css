@@ -6,6 +6,7 @@
   --side: #f7f7f8;
   --active: #e9eaed;
   color: var(--ink);
+  color-scheme: only light;
   font-family: 'Geist Variable', system-ui, sans-serif;
 }
 
@@ -145,7 +146,7 @@ header {
   gap: 4px;
   height: 64px;
   padding: 0 20px;
-  background: linear-gradient(#fff 75%, transparent);
+  background: linear-gradient(#fff 75%, rgb(255 255 255 / 0));
   pointer-events: none;
 }
 
