@@ -1,6 +1,6 @@
 # Flow Talk: plan
 
-Status: approved. The first version is built.
+Status: the first version is built and live. The next version is a draft, below.
 
 ## Ultimate goal
 
@@ -45,10 +45,63 @@ The app picks the colour from the words in the label. Select an arrow to change 
 | Different route | Long-dashed blue, fork | guest, skip, optional, instead |
 | Anything else | Solid grey | no label, or words the app doesn't know |
 
+## Next version: a brainstorming partner
+
+Status: draft, not approved yet. Nothing here is built.
+
+Today you have to give exact instructions, such as "start goes to login". Nobody brainstorms like that. In the next version you say or type whatever you're thinking, and Flow Talk draws it and points out what's missing.
+
+### What we decided
+
+- **Any wording works.** Talk or type naturally, with no set phrases.
+- **It helps you think.** It suggests improvements and points out edge cases you've missed.
+- **It's proactive.** Suggestions appear without you asking.
+
+### An example
+
+You say: "After checkout, guests fill in their details, but signed-in people skip straight to shipping."
+
+1. It draws Checkout, Guest details and Shipping, with the arrows between them.
+2. When you pause, it suggests: "What happens if the address is invalid?"
+3. You keep the suggestion, and it becomes part of the flow. Or you dismiss it, and it goes away.
+
+### How suggestions could work
+
+These are proposals to confirm.
+
+- What you say is drawn straight away. Suggestions stay separate until you accept them.
+- A suggestion is a faint dotted box on the canvas. Tap to keep it, or swipe it away.
+- They wait for a pause, a couple of seconds after you stop, so they never interrupt a thought.
+- Two or three at a time at most, with the riskiest gap first. A missing "payment failed" comes before a nice-to-have.
+- They look for missing failure paths, dead ends, ways back, and steps that flows of that kind usually have.
+- You can also ask "What am I missing?" for a full review.
+- If you keep dismissing one kind of suggestion, it stops making it.
+- Undo works on everything it draws.
+
+### What it needs
+
+- An AI model to understand free wording and find the gaps.
+- A small server, because the key for the AI model can't be kept safely in the browser.
+- A usage limit. The site is public and every request costs money.
+- A clear note to users that their words and flow are sent to an AI service. Today everything stays in the browser.
+- The set phrases keep working without AI, so the app is still usable if the service is down.
+
+### Suggested order
+
+1. Type in any wording, and it draws the flow.
+2. Suggestions and "What am I missing?".
+3. A mic button, so you can talk instead of typing.
+4. Continuous talking, with the flow drawn as you speak.
+
+### Still to decide
+
+- Can it change or remove boxes when you say so ("actually, drop the guest step"), or only add them?
+- Who can use the AI features: anyone with the link, or only people you invite?
+- Which languages should it understand?
+- What monthly cost are you comfortable with?
+
 ## Later
 
-1. A mic button: say a sentence, check it in the text box, then add it.
-2. Decision diamonds for questions like "Is logged in?".
-3. Typed commands such as "rename login to sign in" and "delete home", which voice will need.
-4. Accounts and share links.
-5. Voice first (the ultimate goal above).
+1. Decision diamonds for questions like "Is logged in?".
+2. Accounts and share links.
+3. A way to delete a whole flow.
